@@ -164,17 +164,18 @@ class table_links extends table_sql {
             'id' => $item->id(),
         ]);
 
+        $actionparams = ['sesskey' => sesskey()] + $params;
         $btn = 'btn btn-sm btn-primary';
 
         $list = [
             html_writer::link(
-                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'down'] + $params),
+                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'down'] + $actionparams),
                 text: '<i class="fa fa-arrow-down"></i>',
                 attributes: ['class' => $btn]
             ),
 
             html_writer::link(
-                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'up'] + $params),
+                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'up'] + $actionparams),
                 text: '<i class="fa fa-arrow-up"></i>',
                 attributes: ['class' => $btn]
             ),
@@ -186,7 +187,7 @@ class table_links extends table_sql {
             ),
 
             html_writer::link(
-                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'delete'] + $params),
+                url: new moodle_url(url: $PAGE->url->get_path(), params: ['action' => 'delete'] + $actionparams),
                 text: '<i class="fa fa-trash"></i>',
                 attributes: ['class' => 'btn btn-danger btn-sm delete']
             ),

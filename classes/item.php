@@ -54,15 +54,20 @@ class item {
      * linkitem constructor.
      *
      * @param int $id
+     * @param int|null $blockinstanceid Restrict the lookup to this block instance when supplied.
      */
-    public function __construct(int $id = 0) {
+    public function __construct(int $id = 0, ?int $blockinstanceid = null) {
         global $DB;
 
         if (empty($id)) {
             return;
         }
 
-        $record = $DB->get_record(table: self::$table, conditions: ['id' => $id], strictness: MUST_EXIST);
+        $conditions = ['id' => $id];
+        if ($blockinstanceid !== null) {
+            $conditions['blockinstanceid'] = $blockinstanceid;
+        }
+        $record = $DB->get_record(table: self::$table, conditions: $conditions, strictness: MUST_EXIST);
         $this->set_record($record);
     }
 

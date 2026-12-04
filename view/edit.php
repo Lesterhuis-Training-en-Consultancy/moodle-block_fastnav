@@ -29,7 +29,7 @@ require_login();
 $instanceid = required_param(parname: 'instanceid', type: PARAM_INT);
 $courseid = required_param(parname: 'courseid', type: PARAM_INT);
 $action = optional_param(parname: 'action', default: '', type: PARAM_ALPHA);
-$id = optional_param(parname: 'id', default: false, type: PARAM_INT);
+$id = optional_param(parname: 'id', default: 0, type: PARAM_INT);
 
 $blockcontext = context_block::instance($instanceid);
 
@@ -52,7 +52,8 @@ $PAGE->navbar->add(ucfirst($parentcourse->fullname), new moodle_url(url: '/cours
 $PAGE->navbar->add(get_string(identifier: 'heading:overview', component: 'block_fastnav'));
 
 $renderer = $PAGE->get_renderer(component: 'block_fastnav');
-$item = new \block_fastnav\item($id);
+$conditions = ['blockinstanceid' => $blockcontext->instanceid];
+$item = new \block_fastnav\item($id, $blockcontext->instanceid);
 
 $baseurl = clone $PAGE->url;
 $baseurl->param(paramname: 'action', newvalue: '');
@@ -61,12 +62,14 @@ $baseurl->param(paramname: 'id', newvalue: '');
 switch ($action) {
 
     case 'up':
-        $item->change_sortorder(direction: -1);
+        require_sesskey();
+        $item->change_sortorder(direction: -1, conditions: $conditions);
         redirect($baseurl);
         break;
 
     case 'down':
-        $item->change_sortorder(direction: 1);
+        require_sesskey();
+        $item->change_sortorder(direction: 1, conditions: $conditions);
         redirect($baseurl);
         break;
 
@@ -99,7 +102,7 @@ switch ($action) {
         break;
 
     case 'delete':
-
+        require_sesskey();
         $item->delete();
 
         redirect($baseurl);

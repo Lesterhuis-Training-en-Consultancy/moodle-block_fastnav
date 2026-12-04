@@ -210,7 +210,7 @@ trait database_model {
             throw new coding_exception(hint: 'Second argument in change_sortorder() can be only 1 or -1');
         }
 
-        $records = $DB->get_records(table: self::$table, conditions: $conditions, sort: 'sortorder ASC');
+        $records = $DB->get_records(table: self::$table, conditions: $conditions, sort: 'sortorder ASC, id ASC');
 
         $keys = array_keys($records);
         $idx = array_search(needle: $this->get_id(), haystack: $keys);
@@ -218,17 +218,18 @@ trait database_model {
         if ($idx === false || $idx + $direction < 0 || $idx + $direction >= count($records)) {
             return false;
         }
-        $otherid = $keys[$idx + $direction];
+        $otheridx = $idx + $direction;
+        [$keys[$idx], $keys[$otheridx]] = [$keys[$otheridx], $keys[$idx]];
 
-        $DB->update_record(table: self::$table, dataobject: (object) [
-            'id' => $this->get_id(),
-            'sortorder' => $idx + $direction,
-        ]);
-
-        $DB->update_record(table: self::$table, dataobject: (object) [
-            'id' => $otherid,
-            'sortorder' => $idx,
-        ]);
+        // Existing records can have gaps or duplicate sort orders.
+        $transaction = $DB->start_delegated_transaction();
+        foreach ($keys as $index => $id) {
+            $sortorder = $index + 1;
+            if ((int) $records[$id]->sortorder !== $sortorder) {
+                $DB->set_field(self::$table, 'sortorder', $sortorder, ['id' => $id] + $conditions);
+            }
+        }
+        $transaction->allow_commit();
 
         return true;
     }

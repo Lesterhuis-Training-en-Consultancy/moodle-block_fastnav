@@ -209,7 +209,7 @@ class item {
 
         $items = [];
 
-        $rs = $DB->get_recordset(table: self::$table, conditions: $conditions, sort: 'sortorder ASC');
+        $rs = $DB->get_recordset(table: self::$table, conditions: $conditions, sort: 'sortorder ASC, id ASC');
         foreach ($rs as $item) {
             // Mapping.
             $items[$item->id] = (new self())->set_record($item);

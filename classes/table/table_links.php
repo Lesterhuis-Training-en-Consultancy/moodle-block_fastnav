@@ -69,12 +69,12 @@ class table_links extends table_sql {
     }
 
     /**
-     * Always ordered by sortorder
+     * Order links by position and break ties by ID, matching the move actions.
      *
      * @return string fragment that can be used in an ORDER BY clause.
      */
     public function get_sql_sort(): string {
-        return 'sortorder ASC';
+        return 'sortorder ASC, id ASC';
     }
 
     /**

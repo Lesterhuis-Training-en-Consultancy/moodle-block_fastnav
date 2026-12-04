@@ -53,6 +53,8 @@ final class item_test extends \advanced_testcase {
         $thirdid = $DB->insert_record('block_fastnav', (object) ($scope + ['sortorder' => 20]));
         $otherid = $DB->insert_record('block_fastnav', (object) ['blockinstanceid' => 200, 'sortorder' => 6]);
 
+        $this->assertSame([$firstid, $secondid, $thirdid], array_keys(item::get_items($scope)));
+
         $link = new item($secondid, 100);
         $this->assertTrue($link->change_sortorder(1, $scope));
         $this->assertSame([$firstid, $thirdid, $secondid], array_keys(item::get_items($scope)));
